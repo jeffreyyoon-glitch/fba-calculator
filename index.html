@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FBA Reviews 비용 계산기 – PulseAd</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Apple SD Gothic Neo','Noto Sans KR','Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:24px;padding:36px 40px;
+    width:100%;max-width:560px;
+    box-shadow:0 24px 64px rgba(0,0,0,0.4);
+  }
+  .badge{
+    display:inline-block;background:#FF6B35;color:#fff;
+    font-size:10px;font-weight:900;letter-spacing:3px;
+    padding:4px 12px;border-radius:20px;text-transform:uppercase;margin-bottom:14px;
+  }
+  h1{color:#fff;font-size:26px;font-weight:900;margin-bottom:4px}
+  .sub{color:rgba(255,255,255,0.4);font-size:12px;margin-bottom:28px;line-height:1.5}
+
+  .inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .input-box{
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px;padding:16px 18px;
+  }
+  .input-box label{display:block;font-size:11px;color:rgba(255,255,255,0.5);font-weight:700;margin-bottom:10px}
+  .input-box input[type=range]{
+    width:100%;accent-color:#FF6B35;margin-bottom:6px;cursor:pointer;
+  }
+  .val{font-size:28px;font-weight:900;color:#FF6B35}
+  .val-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px}
+
+  .tier-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{
+    font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;
+    background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.1);transition:all .2s;cursor:default;
+  }
+  .chip.active{background:#FF6B35;color:#fff;border-color:#FF6B35}
+
+  .breakdown{
+    background:rgba(255,255,255,0.05);
+    border-radius:16px;padding:20px 22px;margin-bottom:16px;
+  }
+  .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px}
+  .row:last-child{border-bottom:none}
+  .row .lbl{color:rgba(255,255,255,0.55)}
+  .row .amt{color:#fff;font-weight:700}
+  .total-row{
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(255,107,53,0.12);border:1px solid rgba(255,107,53,0.25);
+    border-radius:12px;padding:14px 18px;
+  }
+  .total-lbl{color:#fff;font-weight:900;font-size:15px}
+  .total-amt{color:#FF6B35;font-weight:900;font-size:28px}
+
+  .note{font-size:11px;color:rgba(255,255,255,0.25);text-align:center;margin-top:14px;line-height:1.6}
+  .brand{text-align:center;margin-top:20px;font-weight:900;font-size:13px;color:rgba(255,255,255,0.35);letter-spacing:1px}
+
+  /* tiers table */
+  .tiers{margin-bottom:20px}
+  .tiers summary{font-size:11px;color:rgba(255,255,255,0.35);cursor:pointer;margin-bottom:8px;user-select:none}
+  .tiers table{width:100%;border-collapse:collapse;font-size:11px}
+  .tiers th{color:rgba(255,255,255,0.35);font-weight:700;text-align:left;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,0.08)}
+  .tiers td{color:rgba(255,255,255,0.6);padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.05)}
+  .tiers tr.hl td{color:#FF6B35;font-weight:700;background:rgba(255,107,53,0.07);border-radius:6px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge">Cost Calculator</div>
+  <h1>총 비용 계산기</h1>
+  <p class="sub">리뷰 수량 × 단가 + 제품 원가 × 수량 + 수수료(원가의 10%)<br/>수량을 조정하면 단가가 자동으로 변경됩니다.</p>
+
+  <div class="inputs">
+    <!-- qty -->
+    <div class="input-box">
+      <label>리뷰 수량</label>
+      <input type="range" id="qty" min="1" max="50" value="20" oninput="calc()"/>
+      <div class="val" id="qtyVal">20건</div>
+      <div class="val-sub" id="unitVal">단가 $27.50/건</div>
+    </div>
+    <!-- cogs -->
+    <div class="input-box">
+      <label>제품 원가 (USD, 1개당)</label>
+      <input type="range" id="cogs" min="5" max="200" step="5" value="50" oninput="calc()"/>
+      <div class="val" id="cogsVal">$50</div>
+      <div class="val-sub">1개당 원가 (매입가)</div>
+    </div>
+  </div>
+
+  <!-- tier chips -->
+  <div class="tier-chips" id="chips">
+    <span class="chip" data-tier="0">1–5건 $35.82</span>
+    <span class="chip" data-tier="1">6–10건 $31.41</span>
+    <span class="chip" data-tier="2">11–15건 $29.94</span>
+    <span class="chip" data-tier="3">16–25건 $27.50</span>
+    <span class="chip" data-tier="4">26–40건 $27.66</span>
+    <span class="chip" data-tier="5">41–50건 $25.00</span>
+  </div>
+
+  <!-- breakdown -->
+  <div class="breakdown">
+    <div class="row"><span class="lbl" id="r1l">리뷰 수수료 (20건 × $27.50)</span><span class="amt" id="r1v">$550.00</span></div>
+    <div class="row"><span class="lbl" id="r2l">제품 원가 (20건 × $50)</span><span class="amt" id="r2v">$1,000.00</span></div>
+    <div class="row"><span class="lbl" id="r3l">플랫폼 수수료 ($1,000 × 10%)</span><span class="amt" id="r3v">$100.00</span></div>
+  </div>
+
+  <div class="total-row">
+    <span class="total-lbl">총 예상 비용</span>
+    <span class="total-amt" id="total">$1,650.00</span>
+  </div>
+
+  <!-- tier table (collapsible) -->
+  <details class="tiers" style="margin-top:18px">
+    <summary>▸ 수량별 단가 테이블 보기</summary>
+    <table id="tierTable">
+      <thead><tr><th>수량 구간</th><th>단가 (건당)</th><th>현재 적용</th></tr></thead>
+      <tbody>
+        <tr data-tier="0"><td>1 – 5건</td><td>$35.82</td><td id="t0"></td></tr>
+        <tr data-tier="1"><td>6 – 10건</td><td>$31.41</td><td id="t1"></td></tr>
+        <tr data-tier="2"><td>11 – 15건</td><td>$29.94</td><td id="t2"></td></tr>
+        <tr data-tier="3"><td>16 – 25건</td><td>$27.50</td><td id="t3"></td></tr>
+        <tr data-tier="4"><td>26 – 40건</td><td>$27.66</td><td id="t4"></td></tr>
+        <tr data-tier="5"><td>41 – 50건</td><td>$25.00</td><td id="t5"></td></tr>
+      </tbody>
+    </table>
+  </details>
+
+  <p class="note">※ 실제 fbareviews.com 요금 기준 · 수수료는 제품 원가의 10% · 부가세 별도</p>
+  <div class="brand">PulseAd</div>
+</div>
+
+<script>
+const TIERS = [
+  {max:5,  price:35.82},
+  {max:10, price:31.41},
+  {max:15, price:29.94},
+  {max:25, price:27.50},
+  {max:40, price:27.66},
+  {max:50, price:25.00},
+];
+
+function tierIdx(qty){
+  for(let i=0;i<TIERS.length;i++) if(qty<=TIERS[i].max) return i;
+  return TIERS.length-1;
+}
+
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+function calc(){
+  const qty  = +document.getElementById('qty').value;
+  const cogs = +document.getElementById('cogs').value;
+  const ti   = tierIdx(qty);
+  const up   = TIERS[ti].price;
+
+  const reviewFee = +(up*qty).toFixed(2);
+  const cogsFee   = +(cogs*qty).toFixed(2);
+  const surcharge = +(cogsFee*0.1).toFixed(2);
+  const total     = +(reviewFee+cogsFee+surcharge).toFixed(2);
+
+  document.getElementById('qtyVal').textContent  = qty+'건';
+  document.getElementById('unitVal').textContent  = '단가 $'+up.toFixed(2)+'/건';
+  document.getElementById('cogsVal').textContent  = '$'+cogs;
+
+  document.getElementById('r1l').textContent = `리뷰 수수료 (${qty}건 × $${up.toFixed(2)})`;
+  document.getElementById('r1v').textContent = '$'+fmt(reviewFee);
+  document.getElementById('r2l').textContent = `제품 원가 (${qty}건 × $${cogs})`;
+  document.getElementById('r2v').textContent = '$'+fmt(cogsFee);
+  document.getElementById('r3l').textContent = `플랫폼 수수료 ($${fmt(cogsFee)} × 10%)`;
+  document.getElementById('r3v').textContent = '$'+fmt(surcharge);
+  document.getElementById('total').textContent = '$'+fmt(total);
+
+  // chips
+  document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('active',i===ti));
+
+  // table highlight
+  document.querySelectorAll('#tierTable tbody tr').forEach((r,i)=>{
+    r.classList.toggle('hl',i===ti);
+    document.getElementById('t'+i).textContent = i===ti ? '✅ 적용 중' : '';
+  });
+}
+
+calc();
+</script>
+</body>
+</html>
